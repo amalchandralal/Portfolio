@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amal C — Full-Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Darker+Grotesque:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        void: '#050505',
+        ash: '#0a0a0a',
+        smoke: '#141414',
+        chalk: '#f0ece4',
+        cream: '#faf8f4',
+        accent: '#c8ff00',
+        accentDim: '#8ab300',
+      },
+      fontFamily: {
+        display: ['"Darker Grotesque"', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { cursor: default; }
+
+::selection {
+  background: #c8ff00;
+  color: #050505;
+}
+
+.hero-title {
+  font-size: clamp(4rem, 15vw, 13rem);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  font-weight: 900;
+}
+
+.section-heading {
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.num {
+  font-family: 'Darker Grotesque', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+  color: #c8ff00;
+  letter-spacing: -0.03em;
+}
+
+/* Floating 3D decorative elements */
+@keyframes floatA {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  33% { transform: translateY(-18px) rotate(8deg) scale(1.05); }
+  66% { transform: translateY(10px) rotate(-5deg) scale(0.97); }
+}
+@keyframes floatB {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-25px) rotate(-12deg); }
+}
+@keyframes floatC {
+  0%, 100% { transform: translateY(5px) rotateX(0deg) rotateZ(0deg); }
+  50% { transform: translateY(-20px) rotateX(25deg) rotateZ(10deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.5; filter: blur(40px); }
+  50% { opacity: 0.8; filter: blur(60px); }
+}
+
+.float-a { animation: floatA 6s ease-in-out infinite; }
+.float-b { animation: floatB 7s ease-in-out infinite; }
+.float-c { animation: floatC 8s ease-in-out infinite; }
+
+.deco-element {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  perspective: 800px;
+}
+
+/* Gradient border for cards */
+.gradient-border {
+  position: relative;
+  border-radius: 1.25rem;
+  background: #141414;
+  overflow: hidden;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #c8ff0044, #c8ff0011, transparent, #c8ff0008);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.project-card {
+  transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.5s ease;
+}
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px -15px rgba(200, 255, 0, 0.08);
+}
+
+.tech-tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.03);
+  transition: all 0.3s ease;
+}
+.tech-tag:hover {
+  border-color: #c8ff00;
+  color: #c8ff00;
+  background: rgba(200, 255, 0, 0.05);
+}
+
+/* Nav styling */
+nav a {
+  position: relative;
+  transition: color 0.3s ease;
+}
+nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1.5px;
+  background: #c8ff00;
+  transition: width 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+nav a:hover::after { width: 100%; }
+nav a:hover { color: #c8ff00; }
+
+/* Contact button */
+.btn-contact {
+  background: linear-gradient(135deg, #c8ff00, #a0d900);
+  color: #050505;
+  font-weight: 700;
+  border-radius: 100px;
+  padding: 1rem 2.5rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+  box-shadow: 0 0 0px rgba(200, 255, 0, 0);
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-contact:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(200, 255, 0, 0.3);
+}
+
+/* Skill bar fill animation */
+.skill-line {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.15), rgba(0,0,0,0.05));
+  position: relative;
+  overflow: hidden;
+}
+.skill-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #c8ff00, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.skill-line.active::after { transform: scaleX(1); }
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Smooth reveal helpers */
+.reveal { opacity: 0; transform: translateY(40px); }
+.reveal-left { opacity: 0; transform: translateX(-60px); }
+.reveal-scale { opacity: 0; transform: scale(0.85); }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #050505; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #c8ff00; }
+
+/* About section glow orbs */
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: pulse-glow 5s ease-in-out infinite;
+}
+
+/* Education timeline */
+.timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c8ff00;
+  box-shadow: 0 0 20px rgba(200, 255, 0, 0.4);
+  flex-shrink: 0;
+}
+.timeline-line {
+  width: 1.5px;
+  background: linear-gradient(to bottom, #c8ff00, transparent);
+  flex-shrink: 0;
+}
+
+/* Project link buttons */
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.project-link--live {
+  background: #c8ff00;
+  color: #050505;
+}
+.project-link--live:hover {
+  box-shadow: 0 0 30px rgba(200, 255, 0, 0.25);
+  transform: translateY(-2px);
+}
+.project-link--repo {
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.03);
+}
+.project-link--repo:hover {
+  border-color: #c8ff00;
+  color: #c8ff00;
+  background: rgba(200, 255, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+/* Certificate link */
+.cert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #c8ff00;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  margin-top: 0.5rem;
+  transition: all 0.3s ease;
+  opacity: 0.7;
+}
+.cert-link:hover {
+  opacity: 1;
+  gap: 0.6rem;
+}
+</style>
+</head>
+<body class="bg-void text-white font-body antialiased overflow-x-hidden">
+
+<!-- Navigation -->
+<header class="fixed top-0 left-0 w-full z-50" style="pointer-events: none;">
+  <nav class="flex items-center justify-between px-8 md:px-16 py-6" style="pointer-events: auto; background: rgba(5,5,5,0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+    <a href="#hero" class="font-display font-900 text-xl tracking-tight text-white nav-scroll" style="font-weight:900;">AC</a>
+    <div class="hidden md:flex items-center gap-10 text-sm tracking-widest uppercase text-white/70">
+      <a href="#about" class="nav-scroll">About</a>
+      <a href="#skills" class="nav-scroll">Skills</a>
+      <a href="#projects" class="nav-scroll">Projects</a>
+      <a href="#contact" class="nav-scroll">Contact</a>
+    </div>
+    <div class="md:hidden text-white/70 text-sm tracking-widest uppercase">
+      <a href="#contact" class="nav-scroll">Say Hi</a>
+    </div>
+  </nav>
+</header>
+
+<!-- Hero Section -->
+<section id="hero" class="relative min-h-screen flex flex-col justify-center px-8 md:px-16 bg-void overflow-hidden">
+  <!-- Subtle background gradients -->
+  <div class="absolute top-1/4 -right-40 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-accent/3 rounded-full blur-[100px] pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-[1400px] mx-auto w-full pt-28 md:pt-0">
+    <p class="font-body text-white/40 text-sm tracking-[0.3em] uppercase mb-6 hero-subtitle">Full-Stack Developer &amp; CS Student</p>
+    <h1 class="hero-title font-display text-white">
+      <span class="hero-word inline-block">HI,&nbsp;</span>
+      <span class="hero-word inline-block">I'M</span>
+      <br>
+      <span class="hero-word inline-block text-accent">AMAL</span>
+      <span class="hero-word inline-block text-accent" style="font-size:0.5em; vertical-align:middle; margin-left:0.2em;">C</span>
+    </h1>
+    <div class="mt-10 md:mt-14 flex flex-col md:flex-row md:items-center gap-6 md:gap-12">
+      <a href="#contact" class="btn-contact hero-cta">Contact Me &rarr;</a>
+      <p class="max-w-md text-white/40 text-sm leading-relaxed hero-desc">
+        A passionate full-stack developer crafting bold, functional, and impactful web applications. Currently pursuing B.Tech in CSE.
+      </p>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-white/20">
+    <span class="text-[10px] tracking-[0.3em] uppercase">Scroll</span>
+    <div class="w-px h-10 bg-gradient-to-b from-white/20 to-transparent"></div>
+  </div>
+</section>
+<!-- About Section -->
+<section id="about" class="relative py-40 md:py-56 px-8 md:px-16 bg-void overflow-hidden">
+  <!-- Glow orbs -->
+  <div class="glow-orb w-48 h-48 bg-accent/20 top-20 left-10" style="animation-delay:-2s;"></div>
+  <div class="glow-orb w-32 h-32 bg-purple-500/15 bottom-20 right-20" style="animation-delay:-4s;"></div>
+
+  <!-- Floating decorative 3D elements -->
+  <div class="deco-element top-[15%] left-[8%] float-a text-5xl" style="animation-delay: 0s;">
+    <div style="background: linear-gradient(135deg, #a78bfa, #7c3aed); width:56px; height:56px; border-radius:16px; transform: rotateX(20deg) rotateZ(-15deg); box-shadow: 0 12px 30px rgba(124,58,237,0.3);"></div>
+  </div>
+  <div class="deco-element top-[12%] right-[12%] float-b text-4xl" style="animation-delay: -1.5s;">
+    <div style="background: linear-gradient(135deg, #38bdf8, #0ea5e9); width:44px; height:44px; border-radius:50%; transform: rotateY(25deg); box-shadow: 0 12px 30px rgba(14,165,233,0.3);"></div>
+  </div>
+  <div class="deco-element bottom-[20%] left-[15%] float-c text-4xl" style="animation-delay: -3s;">
+    <div style="background: linear-gradient(135deg, #f43f5e, #e11d48); width:40px; height:40px; border-radius:12px 12px 12px 4px; transform: rotateX(-15deg) rotateZ(20deg); box-shadow: 0 12px 30px rgba(225,29,72,0.3);"></div>
+  </div>
+  <div class="deco-element top-[35%] right-[6%] float-a text-3xl" style="animation-delay: -2.5s;">
+    <div style="background: linear-gradient(135deg, #c8ff00, #84cc16); width:36px; height:36px; border-radius:50% 50% 50% 8px; transform: rotateZ(45deg); box-shadow: 0 12px 30px rgba(200,255,0,0.2);"></div>
+  </div>
+  <div class="deco-element bottom-[15%] right-[25%] float-b" style="animation-delay: -4s;">
+    <div style="background: linear-gradient(135deg, #fb923c, #ea580c); width:48px; height:48px; border-radius:24px 8px 24px 8px; transform: rotateX(30deg); box-shadow: 0 12px 30px rgba(234,88,12,0.3);"></div>
+  </div>
+  <div class="deco-element top-[55%] left-[5%] float-c" style="animation-delay: -1s;">
+    <span style="font-size: 2.5rem; filter: drop-shadow(0 8px 20px rgba(168,85,247,0.4));">&#123; &#125;</span>
+  </div>
+  <div class="deco-element bottom-[35%] right-[8%] float-a" style="animation-delay: -3.5s;">
+    <span style="font-size: 2rem; filter: drop-shadow(0 8px 20px rgba(56,189,248,0.4));">&lt;/&gt;</span>
+  </div>
+
+  <div class="relative z-10 max-w-3xl mx-auto text-center">
+    <h2 class="section-heading font-display text-white reveal-scale mb-16">ABOUT<br>ME</h2>
+    <p class="text-white/60 text-lg md:text-xl leading-relaxed reveal mb-8">
+      I'm a B.Tech Computer Science &amp; Engineering student at Lovely Professional University, Punjab — driven by curiosity and a deep love for building things that live on the web.
+    </p>
+    <p class="text-white/50 text-base md:text-lg leading-relaxed reveal mb-12">
+      I specialize in full-stack development with the MERN stack, crafting everything from real-time dashboards to AI-powered applications. With a strong foundation in DSA, OOP, and database systems, I approach every project with clean architecture and an eye for detail.
+    </p>
+    <a href="#contact" class="btn-contact reveal">Let's Connect</a>
+  </div>
+</section>
+<!-- Skills Section -->
+<section id="skills" class="relative py-32 md:py-44 px-8 md:px-16 bg-cream text-void overflow-hidden">
+  <div class="max-w-[1200px] mx-auto">
+    <h2 class="section-heading font-display text-void reveal-scale mb-20 md:mb-28">SKILLS</h2>
+
+    <!-- Skill Row 01 -->
+    <div class="skill-item reveal-left mb-12 md:mb-16">
+      <div class="flex items-start gap-6 md:gap-10">
+        <span class="num text-void/20">01</span>
+        <div class="flex-1">
+          <h3 class="font-display font-800 text-2xl md:text-4xl tracking-tight mb-3" style="font-weight:800;">LANGUAGES</h3>
+          <p class="text-void/50 text-sm md:text-base mb-4">Core programming languages I write production code in.</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">C</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">C++</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Java</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">JavaScript</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-line mt-8"></div>
+    </div>
+
+    <!-- Skill Row 02 -->
+    <div class="skill-item reveal-left mb-12 md:mb-16">
+      <div class="flex items-start gap-6 md:gap-10">
+        <span class="num text-void/20">02</span>
+        <div class="flex-1">
+          <h3 class="font-display font-800 text-2xl md:text-4xl tracking-tight mb-3" style="font-weight:800;">FRAMEWORKS &amp; LIBRARIES</h3>
+          <p class="text-void/50 text-sm md:text-base mb-4">Tools and frameworks I use to build modern applications.</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">React</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Node.js</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Express.js</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Tailwind CSS</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-line mt-8"></div>
+    </div>
+
+    <!-- Skill Row 03 -->
+    <div class="skill-item reveal-left mb-12 md:mb-16">
+      <div class="flex items-start gap-6 md:gap-10">
+        <span class="num text-void/20">03</span>
+        <div class="flex-1">
+          <h3 class="font-display font-800 text-2xl md:text-4xl tracking-tight mb-3" style="font-weight:800;">TOOLS &amp; PLATFORMS</h3>
+          <p class="text-void/50 text-sm md:text-base mb-4">Development and collaboration tools in my daily workflow.</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Git</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">GitHub</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Postman</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">MongoDB</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">MySQL</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">PostgreSQL</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">WebSockets</span>
+          </div>
+        </div>
+      </div>
+      <div class="skill-line mt-8"></div>
+    </div>
+
+    <!-- Skill Row 04 -->
+    <div class="skill-item reveal-left">
+      <div class="flex items-start gap-6 md:gap-10">
+        <span class="num text-void/20">04</span>
+        <div class="flex-1">
+          <h3 class="font-display font-800 text-2xl md:text-4xl tracking-tight mb-3" style="font-weight:800;">CORE CS</h3>
+          <p class="text-void/50 text-sm md:text-base mb-4">Fundamental computer science concepts I've mastered.</p>
+          <div class="flex flex-wrap gap-3">
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Data Structures &amp; Algorithms</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Object-Oriented Programming</span>
+            <span class="tech-tag !border-void/15 !text-void/60 hover:!border-[#c8ff00] hover:!text-void hover:!bg-[#c8ff00]/10">Database Management Systems</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Projects Section -->
+<section id="projects" class="relative py-32 md:py-44 px-8 md:px-16 bg-void overflow-hidden">
+  <div class="max-w-[1200px] mx-auto">
+    <h2 class="section-heading font-display text-white reveal-scale mb-20 md:mb-28">PROJECTS</h2>
+
+    <!-- Project 01 -->
+    <div class="project-card gradient-border p-8 md:p-12 mb-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-10 relative z-10">
+        <span class="num">01</span>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-4 mb-3">
+            <h3 class="font-display text-2xl md:text-4xl tracking-tight text-white" style="font-weight:800;">KeralaFarm AI</h3>
+            <span class="text-xs tracking-[0.2em] uppercase text-accent/80 bg-accent/10 px-3 py-1 rounded-full">Latest</span>
+          </div>
+          <p class="text-white/40 text-sm mb-6">AI-powered agricultural intelligence platform — details coming soon.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="tech-tag">AI / ML</span>
+            <span class="tech-tag">Full-Stack</span>
+            <a href="https://kerala-farm-ai.vercel.app/" target="_blank" rel="noopener" class="project-link project-link--live ml-auto">Live Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <!-- Decorative gradient blob -->
+      <div class="absolute top-0 right-0 w-48 h-48 bg-accent/5 rounded-full blur-[80px] pointer-events-none"></div>
+    </div>
+
+    <!-- Project 02 -->
+    <div class="project-card gradient-border p-8 md:p-12 mb-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-10 relative z-10">
+        <span class="num">02</span>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-4 mb-1">
+            <h3 class="font-display text-2xl md:text-4xl tracking-tight text-white" style="font-weight:800;">Online Resume Builder</h3>
+          </div>
+          <p class="text-white/30 text-xs tracking-widest uppercase mb-4">Nov 2025 — Present</p>
+          <p class="text-white/50 text-sm md:text-base mb-6 max-w-2xl">
+            Interactive resume builder featuring real-time template preview with live editing. Supports dynamic sections for experience, skills, and education with a fully responsive interface.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tech-tag">MongoDB</span>
+            <span class="tech-tag">Express.js</span>
+            <span class="tech-tag">React.js</span>
+            <span class="tech-tag">Node.js</span>
+            <span class="tech-tag">Tailwind CSS</span>
+            <a href="https://resumex-devpulse.vercel.app/" target="_blank" rel="noopener" class="project-link project-link--live ml-auto">Live Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="absolute bottom-0 left-0 w-40 h-40 bg-blue-500/5 rounded-full blur-[60px] pointer-events-none"></div>
+    </div>
+
+    <!-- Project 03 -->
+    <div class="project-card gradient-border p-8 md:p-12 mb-8 reveal">
+      <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-10 relative z-10">
+        <span class="num">03</span>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-4 mb-1">
+            <h3 class="font-display text-2xl md:text-4xl tracking-tight text-white" style="font-weight:800;">Remote Patient Monitoring</h3>
+          </div>
+          <p class="text-white/30 text-xs tracking-widest uppercase mb-4">Feb — Mar 2025</p>
+          <p class="text-white/50 text-sm md:text-base mb-6 max-w-2xl">
+            Real-time patient vitals visualization dashboard with automated health alerts triggered by threshold logic. Designed for healthcare professionals to monitor patients remotely.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tech-tag">PHP</span>
+            <span class="tech-tag">MySQL</span>
+            <span class="tech-tag">Tailwind CSS</span>
+            <span class="tech-tag">Chart.js</span>
+            <a href="https://github.com/amalchandralal/Remote-Patient-Monitoring-Dashboard" target="_blank" rel="noopener" class="project-link project-link--repo ml-auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="absolute top-0 right-0 w-36 h-36 bg-rose-500/5 rounded-full blur-[60px] pointer-events-none"></div>
+    </div>
+
+    <!-- Project 04 -->
+    <div class="project-card gradient-border p-8 md:p-12 reveal">
+      <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-10 relative z-10">
+        <span class="num">04</span>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-4 mb-1">
+            <h3 class="font-display text-2xl md:text-4xl tracking-tight text-white" style="font-weight:800;">VisionIntel</h3>
+          </div>
+          <p class="text-white/30 text-xs tracking-widest uppercase mb-4">Nov 2024 — Jan 2025</p>
+          <p class="text-white/50 text-sm md:text-base mb-6 max-w-2xl">
+            AI-powered workflow combining live web data with LLM insights for company intelligence. Features a full-stack architecture with a Three.js-enhanced 3D interface for immersive data exploration.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tech-tag">FastAPI</span>
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Tavily Search API</span>
+            <span class="tech-tag">Gemini AI</span>
+            <span class="tech-tag">React</span>
+            <span class="tech-tag">Vite</span>
+            <span class="tech-tag">Tailwind CSS</span>
+            <span class="tech-tag">Three.js</span>
+            <a href="https://github.com/amalchandralal/VisionIntel" target="_blank" rel="noopener" class="project-link project-link--repo ml-auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="absolute bottom-0 right-0 w-44 h-44 bg-purple-500/5 rounded-full blur-[60px] pointer-events-none"></div>
+    </div>
+  </div>
+</section>
+<!-- Education & Certifications -->
+<section id="education" class="relative py-32 md:py-44 px-8 md:px-16 bg-smoke overflow-hidden">
+  <div class="max-w-[1200px] mx-auto">
+    <h2 class="section-heading font-display text-white reveal-scale mb-20 md:mb-28">EDUCATION</h2>
+
+    <div class="grid md:grid-cols-2 gap-16 md:gap-20">
+      <!-- Education Timeline -->
+      <div>
+        <h3 class="font-display text-xl md:text-2xl text-white/80 mb-10 tracking-tight reveal" style="font-weight:700;">Academic Background</h3>
+
+        <div class="space-y-10">
+          <div class="flex gap-5 reveal">
+            <div class="flex flex-col items-center">
+              <div class="timeline-dot"></div>
+              <div class="timeline-line h-full min-h-[60px] mt-2"></div>
+            </div>
+            <div>
+              <h4 class="font-display text-lg text-white" style="font-weight:700;">B.Tech, Computer Science &amp; Engineering</h4>
+              <p class="text-white/40 text-sm mt-1">Lovely Professional University, Punjab</p>
+              <div class="flex gap-4 mt-2">
+                <span class="text-accent text-sm font-semibold">CGPA: 7.02</span>
+                <span class="text-white/30 text-sm">Since Aug 2023</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-5 reveal">
+            <div class="flex flex-col items-center">
+              <div class="timeline-dot"></div>
+              <div class="timeline-line h-full min-h-[60px] mt-2"></div>
+            </div>
+            <div>
+              <h4 class="font-display text-lg text-white" style="font-weight:700;">Intermediate — Class XII</h4>
+              <p class="text-white/40 text-sm mt-1">RVSM Higher Secondary School, Kerala</p>
+              <div class="flex gap-4 mt-2">
+                <span class="text-accent text-sm font-semibold">90%</span>
+                <span class="text-white/30 text-sm">2022–23</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-5 reveal">
+            <div class="flex flex-col items-center">
+              <div class="timeline-dot"></div>
+            </div>
+            <div>
+              <h4 class="font-display text-lg text-white" style="font-weight:700;">Matriculation — Class X</h4>
+              <p class="text-white/40 text-sm mt-1">RVSM Higher Secondary School, Kerala</p>
+              <div class="flex gap-4 mt-2">
+                <span class="text-accent text-sm font-semibold">95%</span>
+                <span class="text-white/30 text-sm">2020–21</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certifications -->
+      <div>
+        <h3 class="font-display text-xl md:text-2xl text-white/80 mb-10 tracking-tight reveal" style="font-weight:700;">Certifications</h3>
+        <div class="space-y-6">
+          <div class="gradient-border p-5 reveal">
+            <div class="relative z-10">
+              <p class="text-white/80 text-sm font-medium">Computational Theory: Language Principle &amp; Finite Automata</p>
+              <p class="text-white/30 text-xs mt-1">Skillsoft — Aug 2025</p>
+              <a href="https://skillsoft.digitalbadges.skillsoft.com/6ec553db-78f4-4e7c-bce3-ae94c5ce9cca#acc.xeVC8QIA" target="_blank" rel="noopener" class="cert-link">View Credential <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+            </div>
+          </div>
+          <div class="gradient-border p-5 reveal">
+            <div class="relative z-10">
+              <p class="text-white/80 text-sm font-medium">Introduction to Large Language Models</p>
+              <p class="text-white/30 text-xs mt-1">Coursera — Dec 2023</p>
+              <a href="https://www.coursera.org/account/accomplishments/verify/ASZUXEGUXCZU" target="_blank" rel="noopener" class="cert-link">View Credential <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+            </div>
+          </div>
+          <div class="gradient-border p-5 reveal">
+            <div class="relative z-10">
+              <p class="text-white/80 text-sm font-medium">Introduction to Generative AI</p>
+              <p class="text-white/30 text-xs mt-1">Coursera — Dec 2023</p>
+              <a href="https://www.coursera.org/account/accomplishments/certificate/EWN8GRZNPTN7" target="_blank" rel="noopener" class="cert-link">View Credential <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+            </div>
+          </div>
+          <div class="gradient-border p-5 reveal">
+            <div class="relative z-10">
+              <p class="text-white/80 text-sm font-medium">OCI 2025 AI Certified Foundations Associate</p>
+              <p class="text-white/30 text-xs mt-1">Oracle — 2025</p>
+              <a href="https://brm-certview.oracle.com/ords/certview/ecertificate?ssn=OC7984463&trackId=OCI25AICFA&key=bde85f855df0e566e7c0615ebb8e254bb9dea591" target="_blank" rel="noopener" class="cert-link">View Credential <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="font-display text-xl md:text-2xl text-white/80 mt-14 mb-10 tracking-tight reveal" style="font-weight:700;">Training</h3>
+        <div class="gradient-border p-6 reveal">
+          <div class="relative z-10">
+            <p class="text-white/80 font-medium">C++ (OOP, DSA) — CSE Pathshala</p>
+            <p class="text-white/30 text-xs mt-1">Jun–Jul 2025 &middot; 35+ hours live training</p>
+            <p class="text-white/40 text-sm mt-3">Object-Oriented Programming, Data Structures, Algorithms, and hands-on problem-solving.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Achievements Section -->
+<section id="achievements" class="relative py-32 md:py-40 px-8 md:px-16 bg-void overflow-hidden">
+  <div class="max-w-[1200px] mx-auto">
+    <h2 class="section-heading font-display text-white reveal-scale mb-20 md:mb-24">ACHIEVE&shy;MENTS</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="gradient-border p-8 md:p-10 reveal group">
+        <div class="relative z-10 text-center">
+          <div class="font-display text-accent mb-4" style="font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; line-height: 1;">200+</div>
+          <p class="text-white/70 text-sm font-medium mb-2">DSA Problems Solved</p>
+          <p class="text-white/30 text-xs">LeetCode — Nov 2025</p>
+        </div>
+        <div class="absolute inset-0 bg-accent/3 rounded-[1.25rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+      </div>
+
+      <div class="gradient-border p-8 md:p-10 reveal group">
+        <div class="relative z-10 text-center">
+          <div class="font-display text-accent mb-4" style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1.1;">Code-A-<br>Haunt</div>
+          <p class="text-white/70 text-sm font-medium mb-2">Coding Competition</p>
+          <p class="text-white/30 text-xs">Coding Blocks, LPU — Oct 2025</p>
+        </div>
+        <div class="absolute inset-0 bg-accent/3 rounded-[1.25rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+      </div>
+
+      <div class="gradient-border p-8 md:p-10 reveal group">
+        <div class="relative z-10 text-center">
+          <div class="font-display text-accent mb-4" style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1.1;">Full-Stack<br>Apps</div>
+          <p class="text-white/70 text-sm font-medium mb-2">End-to-End Development</p>
+          <p class="text-white/30 text-xs">Frontend + Backend — Sep 2025</p>
+        </div>
+        <div class="absolute inset-0 bg-accent/3 rounded-[1.25rem] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Contact / Footer -->
+<section id="contact" class="relative py-32 md:py-44 px-8 md:px-16 bg-void overflow-hidden">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+  <div class="max-w-[1000px] mx-auto text-center">
+    <p class="text-white/30 text-sm tracking-[0.3em] uppercase mb-6 reveal">Get in touch</p>
+    <h2 class="section-heading font-display text-white reveal-scale mb-12">LET'S<br>TALK</h2>
+    <p class="text-white/40 text-lg md:text-xl max-w-xl mx-auto mb-16 reveal">
+      I'm always open to new opportunities, collaborations, and interesting conversations. Don't hesitate to reach out.
+    </p>
+
+    <div class="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-16 mb-20">
+      <a href="/cdn-cgi/l/email-protection#dfbeb2beb3bcb7beb1bbadbeb3beb3efec9fb8b2beb6b3f1bcb0b2" class="group flex items-center gap-3 reveal">
+        <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:border-accent group-hover:bg-accent/10 transition-all duration-300">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-white/50 group-hover:text-accent transition-colors"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <span class="text-white/60 text-sm group-hover:text-accent transition-colors"><span class="__cf_email__" data-cfemail="20414d414c4348414e4452414c414c101360474d41494c0e434f4d">[email&#160;protected]</span></span>
+      </a>
+      <a href="tel:+918590338250" class="group flex items-center gap-3 reveal">
+        <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center group-hover:border-accent group-hover:bg-accent/10 transition-all duration-300">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-white/50 group-hover:text-accent transition-colors"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <span class="text-white/60 text-sm group-hover:text-accent transition-colors">+91-8590338250</span>
+      </a>
+    </div>
+
+    <div class="flex justify-center gap-6 mb-24 reveal">
+      <a href="https://linkedin.com/in/amal-chandralal" target="_blank" rel="noopener" class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center hover:border-accent hover:bg-accent/10 transition-all duration-300 group">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-white/50 group-hover:text-accent transition-colors"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+      <a href="https://github.com/amalchandralal" target="_blank" rel="noopener" class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center hover:border-accent hover:bg-accent/10 transition-all duration-300 group">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-white/50 group-hover:text-accent transition-colors"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="max-w-[1200px] mx-auto">
+    <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-white/20 text-xs tracking-widest uppercase">Amal C &mdash; 2025</p>
+      <p class="text-white/15 text-xs">Designed &amp; Built with passion</p>
+    </div>
+  </div>
+</section>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+gsap.registerPlugin(ScrollTrigger);
+
+// --- Hero animations (on load) ---
+const heroTL = gsap.timeline({ delay: 0.3 });
+
+heroTL.from('.hero-word', {
+  y: 120,
+  opacity: 0,
+  rotateX: -40,
+  stagger: 0.12,
+  duration: 1.2,
+  ease: 'power4.out'
+})
+.from('.hero-subtitle', {
+  y: 20,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+}, '-=0.6')
+.from('.hero-cta', {
+  y: 30,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+}, '-=0.5')
+.from('.hero-desc', {
+  y: 20,
+  opacity: 0,
+  duration: 0.8,
+  ease: 'power3.out'
+}, '-=0.6');
+
+// --- Section headings: scale up + fade ---
+gsap.utils.toArray('.reveal-scale').forEach(el => {
+  gsap.fromTo(el,
+    { opacity: 0, scale: 0.8, y: 30 },
+    {
+      opacity: 1, scale: 1, y: 0,
+      duration: 1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// --- Generic reveal (fade up) ---
+gsap.utils.toArray('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 40 },
+    {
+      opacity: 1, y: 0,
+      duration: 0.9,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// --- Skill items: fade in from left with stagger ---
+gsap.utils.toArray('.reveal-left').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, x: -60 },
+    {
+      opacity: 1, x: 0,
+      duration: 0.9,
+      delay: i * 0.1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 85%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// --- Skill lines animate on scroll ---
+gsap.utils.toArray('.skill-line').forEach(line => {
+  ScrollTrigger.create({
+    trigger: line,
+    start: 'top 90%',
+    onEnter: () => line.classList.add('active')
+  });
+});
+
+// --- Project cards: staggered slide up ---
+gsap.utils.toArray('.project-card').forEach((card, i) => {
+  gsap.fromTo(card,
+    { opacity: 0, y: 60 },
+    {
+      opacity: 1, y: 0,
+      duration: 1,
+      delay: i * 0.15,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    }
+  );
+});
+
+// --- Smooth scroll for all anchor links ---
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    e.preventDefault();
+    const targetId = this.getAttribute('href');
+    const target = document.querySelector(targetId);
+    if (target) {
+      const headerOffset = 0;
+      const elementPosition = target.getBoundingClientRect().top + window.pageYOffset;
+      const offsetPosition = elementPosition - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  });
+});
+
+// --- Parallax subtle effect on hero ---
+gsap.to('.hero-title', {
+  yPercent: 15,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 0.5
+  }
+});
+</script>
+</body>
+</html>
